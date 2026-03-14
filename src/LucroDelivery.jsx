@@ -7286,6 +7286,8 @@ export default function App(){
   const [toast,setToast]=useState(null);
   const nextScreenRef=useRef(null);
   const [dbReady,setDbReady]=useState(false);
+  const [updateInfo, setUpdateInfo] = useState(null)
+  const [updateReady, setUpdateReady] = useState(false)
 
   const sysDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches;
   const effectiveTheme=settings.temaAuto?(sysDark?"dark":"light"):(settings.tema||"light");
@@ -7436,8 +7438,20 @@ export default function App(){
       nav(screenName)
     })
 
+    if (window.electronAPI.onUpdateAvailable) {
+      window.electronAPI.onUpdateAvailable((info) => {
+        setUpdateInfo(info)
+      })
+      window.electronAPI.onUpdateDownloaded((info) => {
+        setUpdateReady(true)
+        setUpdateInfo(info)
+      })
+    }
+
     return () => {
       window.electronAPI.removeAllListeners('navigate')
+      window.electronAPI.removeAllListeners('update-available')
+      window.electronAPI.removeAllListeners('update-downloaded')
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -7640,6 +7654,39 @@ export default function App(){
   return<ThemeCtx.Provider value={effectiveTheme}>
     <AccentCtx.Provider value={accentValue}>
     <style>{FONT_STYLE(effectiveTheme==="dark")}</style>
+    {updateReady && (
+      <div style={{
+        position: 'fixed', top: 0, left: isDesktop ? 220 : 0, right: 0, zIndex: 9999,
+        background: '#16a34a', color: '#fff',
+        padding: '10px 20px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        fontSize: 13, fontWeight: 600,
+        boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
+      }}>
+        <span>✅ Nova versão {updateInfo?.version} pronta! Reinicie para instalar.</span>
+        <button
+          onClick={() => window.electronAPI.installUpdate()}
+          style={{
+            background: '#fff', color: '#16a34a', border: 'none',
+            borderRadius: 8, padding: '5px 14px', fontWeight: 700,
+            cursor: 'pointer', fontSize: 12,
+          }}
+        >
+          Reiniciar agora
+        </button>
+      </div>
+    )}
+    {!updateReady && updateInfo && (
+      <div style={{
+        position: 'fixed', top: 0, left: isDesktop ? 220 : 0, right: 0, zIndex: 9999,
+        background: '#2563eb', color: '#fff',
+        padding: '8px 20px',
+        display: 'flex', alignItems: 'center', gap: 8,
+        fontSize: 12,
+      }}>
+        <span>⬇️ Baixando atualização {updateInfo?.version}...</span>
+      </div>
+    )}
     <div style={{
       background: C.bg,
       minHeight: "100vh",
