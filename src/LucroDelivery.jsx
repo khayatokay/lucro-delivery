@@ -6,6 +6,7 @@ import {
   AlertTriangle, CheckCircle, BookOpen, Save, RotateCcw, Zap,
   DollarSign, Percent, Clock, Tag, Moon, Sun, Wifi, WifiOff
 } from "lucide-react";
+import { DesktopSidebar } from './DesktopSidebar.jsx'
 
 /* ─── THEME CONTEXT ──────────────────────────────────────────────────────── */
 const ThemeCtx = createContext("light");
@@ -7350,6 +7351,26 @@ export default function App(){
       if(stack[stack.length-1]!==s) navStackRef.current=[...stack,s];
     }
     setScreen(s);
+    if (typeof window !== 'undefined' && window.electronAPI?.setWindowTitle) {
+      const screenLabels = {
+        dashboard: 'Dashboard', calculator: 'Calculadora', result: 'Resultado',
+        products: 'Produtos', productDetail: 'Detalhe do Produto', promo: 'Promoção',
+        bulkRecalc: 'Recalcular em Lote', reajuste: 'Reajuste de Custos',
+        analise: 'Análise', menuExport: 'Exportar Cardápio', metas: 'Metas',
+        custoOp: 'Custo Operacional', recipes: 'Receitas', combos: 'Combos',
+        simulator: 'Simulador', comparator: 'Comparador', history: 'Histórico',
+        settings: 'Configurações', backup: 'Backup', iaConsultora: 'IA Consultora',
+        vendas: 'Vendas', anuncio: 'Anúncio', listaCompras: 'Lista de Compras',
+        cardapio: 'Cardápio', fornecedores: 'Fornecedores', categorias: 'Categorias',
+        cmv: 'CMV', precoCanais: 'Preço por Canais', scoreLoja: 'Score da Loja',
+        engenhariaCardapio: 'Engenharia de Cardápio', multiCardapio: 'Multi Cardápio',
+        producaoLote: 'Produção em Lote', centralAcoes: 'Central de Ações',
+        impactoInsumo: 'Impacto de Insumos', estoque: 'Estoque', relatorio: 'Relatório',
+        historicoLucro: 'Histórico de Lucro', comparadorPeriodos: 'Comparador de Períodos',
+        perfilNegocio: 'Perfil do Negócio', resumoSemanal: 'Resumo Semanal', more: 'Mais',
+      }
+      window.electronAPI.setWindowTitle(`Lucro Delivery — ${screenLabels[s] || s}`)
+    }
   },[]);
 
   // ── Botão voltar Android ──────────────────────────────────────────────
@@ -7534,6 +7555,7 @@ export default function App(){
   }
 
   const accentValue=getAccent(settings);
+  const isDesktop = typeof window !== 'undefined' && window.__ELECTRON__ === true
 
   if(screen==="splash")return<ThemeCtx.Provider value={effectiveTheme}><AccentCtx.Provider value={accentValue}><style>{FONT_STYLE(effectiveTheme==="dark")}</style><div style={{background:effectiveTheme==="dark"?CD.bg:CL.bg}}><Splash dbReady={dbReady}onDone={()=>nav(nextScreenRef.current||"dashboard")}/></div></AccentCtx.Provider></ThemeCtx.Provider>;
   if(screen==="onboarding")return<ThemeCtx.Provider value={effectiveTheme}><AccentCtx.Provider value={accentValue}><style>{FONT_STYLE(effectiveTheme==="dark")}</style><Onboarding onDone={()=>nav("setup")}/></AccentCtx.Provider></ThemeCtx.Provider>;
@@ -7544,53 +7566,80 @@ export default function App(){
   // Merge default + custom categories for use everywhere
   const allCats=[...CATS,...customCategories.map(c=>c.nome)];
 
+  const C = effectiveTheme === "dark" ? CD : CL;
+  const badges = calcNotifications(products, estoque, goals, sales);
+
   return<ThemeCtx.Provider value={effectiveTheme}>
     <AccentCtx.Provider value={accentValue}>
     <style>{FONT_STYLE(effectiveTheme==="dark")}</style>
-    <div style={{background:effectiveTheme==="dark"?CD.bg:CL.bg,minHeight:"100vh",width:"100%",overflowX:"hidden",paddingBottom:showNav?"calc(76px + env(safe-area-inset-bottom,16px))":"0",position:"relative"}}>
-      {screen==="dashboard"&&<Dashboard products={products}combos={combos}history={history}nav={nav}settings={settings}goals={goals}sales={sales}estoque={estoque}/>}
-      {screen==="calculator"&&<CalcScreen settings={settings}initialData={editing}recipes={recipes}allCats={allCats}onResult={handleCalcResult}nav={s=>{setEditing(null);nav(s);}}/>}
-      {screen==="result"&&<ResultScreen inputs={calcInputs}result={calcResult}onSave={()=>saveProduct(calcInputs,calcResult)}nav={nav}onEdit={()=>nav("calculator")}saved={calcSaved}goals={goals}/>}
-      {screen==="products"&&<ProductsScreen products={products}onEdit={p=>{setEditing(p);nav("calculator");}}onDelete={deleteProduct}onDuplicate={duplicateProduct}onFavorite={toggleFavorite}onArchive={toggleArchive}onDetail={p=>{setDetailProduct(p);nav("productDetail");}}nav={nav}/>}
-      {screen==="productDetail"&&detailProduct&&<ProductDetailScreen product={products.find(x=>x.id===detailProduct.id)||detailProduct}history={history}priceHistory={priceHistory}onEdit={p=>{setEditing(p);nav("calculator");}}onDuplicate={p=>{duplicateProduct(p);nav("products");}}onFavorite={toggleFavorite}onArchive={toggleArchive}onDelete={id=>{deleteProduct(id);nav("products");}}onSaveObs={saveObsAndTags}onPromo={p=>{setPromoProduct(p);nav("promo");}}nav={nav}/>}
-      {screen==="promo"&&(promoProduct?<PromoScreen product={products.find(x=>x.id===promoProduct.id)||promoProduct}onBack={()=>{setPromoProduct(null);nav(detailProduct?"productDetail":"products");}}/>:<PromoPickerScreen products={products}onPick={p=>{setPromoProduct(p);}}nav={nav}/>)}
-      {screen==="bulkRecalc"&&<BulkRecalcScreen products={products}settings={settings}onRecalc={handleBulkRecalc}nav={nav}/>}
-      {screen==="reajuste"&&<ReajusteScreen products={products}onReajuste={handleReajuste}nav={nav}/>}
-      {screen==="analise"&&<AnaliseScreen products={products}nav={nav}/>}
-      {screen==="menuExport"&&<MenuExportScreen products={products}settings={settings}nav={nav}/>}
-      {screen==="metas"&&<MetasScreen products={products}goals={goals}onSaveGoal={handleSaveGoal}nav={nav}/>}
-      {screen==="custoOp"&&<CustoOpScreen products={products}opCosts={opCosts}onSaveOpCosts={handleSaveOpCosts}nav={nav}/>}
-      {screen==="recipes"&&<RecipesScreen recipes={recipes}suppliers={suppliers}onSave={saveRecipe}onDelete={deleteRecipe}nav={nav}/>}
-      {screen==="combos"&&<CombosScreen combos={combos}products={products}settings={settings}onSave={saveCombo}onDelete={deleteCombo}nav={nav}/>}
-      {screen==="simulator"&&<SimulatorScreen products={products}nav={nav}/>}
-      {screen==="comparator"&&<ComparatorScreen products={products}nav={nav}/>}
-      {screen==="history"&&<HistoryScreen history={history}nav={nav}/>}
-      {screen==="settings"&&<SettingsScreen settings={settings}onSave={saveSettings}nav={nav}/>}
-      {screen==="backup"&&<BackupScreen products={products}recipes={recipes}combos={combos}history={history}settings={settings}sales={sales}cardapios={cardapios}lotes={lotes}estoque={estoque}onImport={handleImport}onClearAll={handleClearAll}nav={nav}/>}
-      {screen==="more"&&<MoreMenu nav={nav}settings={settings}onToggleTheme={toggleTheme}/>}
-      {screen==="iaConsultora"&&<IAConsultoraScreen products={products}settings={settings}goals={goals}sales={sales}estoque={estoque}nav={nav}/>}
-      {screen==="vendas"&&<VendasScreen products={products}sales={sales}goals={goals}onAddSale={handleAddSale}onDeleteSale={handleDeleteSale}nav={nav}/>}
-      {screen==="anuncio"&&<AnuncioScreen products={products}settings={settings}nav={nav}/>}
-      {screen==="listaCompras"&&<ListaComprasScreen products={products}recipes={recipes}nav={nav}/>}
-      {screen==="cardapio"&&<CardapioScreen products={products}settings={settings}nav={nav}/>}
-      {screen==="fornecedores"&&<FornecedoresScreen suppliers={suppliers}recipes={recipes}onSave={handleSaveSupplier}onDelete={handleDeleteSupplier}nav={nav}/>}
-      {screen==="categorias"&&<CategoriasScreen customCategories={customCategories}onSave={handleSaveCustomCategory}onDelete={handleDeleteCustomCategory}nav={nav}/>}
-      {screen==="cmv"&&<CMVScreen products={products}sales={sales}nav={nav}/>}
-      {screen==="precoCanais"&&<PrecoCanaisScreen products={products}nav={nav}/>}
-      {screen==="scoreLoja"&&<ScoreLojaScreen products={products}combos={combos}goals={goals}sales={sales}scoreHistory={scoreHistory}onSaveSnapshot={handleSaveScoreSnapshot}nav={nav}/>}
-      {screen==="engenhariaCardapio"&&<EngenhariaCardapioScreen products={products}sales={sales}nav={nav}/>}
-      {screen==="multiCardapio"&&<MultiCardapioScreen products={products}cardapios={cardapios}settings={settings}onSave={handleSaveCardapio}onDelete={handleDeleteCardapio}nav={nav}/>}
-      {screen==="producaoLote"&&<ProducaoLoteScreen recipes={recipes}products={products}lotes={lotes}onSave={handleSaveLote}onDelete={handleDeleteLote}nav={nav}/>}
-      {screen==="centralAcoes"&&<CentralAcoesScreen products={products}goals={goals}sales={sales}history={history}settings={settings}recipes={recipes}nav={nav}/>}
-      {screen==="impactoInsumo"&&<ImpactoInsumoScreen products={products}recipes={recipes}nav={nav}/>}
-      {screen==="estoque"&&<EstoqueScreen estoque={estoque}onSave={handleSaveEstoque}onDelete={handleDeleteEstoque}nav={nav}/>}
-      {screen==="relatorio"&&<RelatorioScreen products={products}combos={combos}sales={sales}goals={goals}recipes={recipes}settings={settings}estoque={estoque}nav={nav}/>}
-      {screen==="historicoLucro"&&<HistoricoLucroScreen sales={sales}goals={goals}nav={nav}/>}
-      {screen==="comparadorPeriodos"&&<ComparadorPeriodosScreen sales={sales}nav={nav}/>}
-      {screen==="perfilNegocio"&&<PerfilNegocioScreen settings={settings}onSave={saveSettings}nav={nav}/>}
-      {screen==="resumoSemanal"&&<ResumoSemanalScreen products={products}sales={sales}goals={goals}estoque={estoque}nav={nav}/>}
-      {showNav&&<BottomNav screen={screen}nav={nav}badges={calcNotifications(products,estoque,goals,sales)}/>}
-      {toast&&<Toast msg={toast.msg}type={toast.type}onClose={()=>setToast(null)}/>}
+    <div style={{
+      background: C.bg,
+      minHeight: "100vh",
+      width: "100%",
+      display: isDesktop ? "flex" : "block",
+      overflowX: "hidden",
+    }}>
+      {isDesktop && (
+        <DesktopSidebar
+          screen={screen}
+          nav={nav}
+          colors={{...C, isDark: effectiveTheme === "dark"}}
+          accent={accentValue}
+          badges={badges}
+        />
+      )}
+      <div style={{
+        flex: 1,
+        overflowY: isDesktop ? "auto" : undefined,
+        overflowX: "hidden",
+        minHeight: "100vh",
+        paddingBottom: (!isDesktop && showNav) ? "calc(76px + env(safe-area-inset-bottom,16px))" : "0",
+        position: "relative",
+      }}>
+        {screen==="dashboard"&&<Dashboard products={products}combos={combos}history={history}nav={nav}settings={settings}goals={goals}sales={sales}estoque={estoque}/>}
+        {screen==="calculator"&&<CalcScreen settings={settings}initialData={editing}recipes={recipes}allCats={allCats}onResult={handleCalcResult}nav={s=>{setEditing(null);nav(s);}}/>}
+        {screen==="result"&&<ResultScreen inputs={calcInputs}result={calcResult}onSave={()=>saveProduct(calcInputs,calcResult)}nav={nav}onEdit={()=>nav("calculator")}saved={calcSaved}goals={goals}/>}
+        {screen==="products"&&<ProductsScreen products={products}onEdit={p=>{setEditing(p);nav("calculator");}}onDelete={deleteProduct}onDuplicate={duplicateProduct}onFavorite={toggleFavorite}onArchive={toggleArchive}onDetail={p=>{setDetailProduct(p);nav("productDetail");}}nav={nav}/>}
+        {screen==="productDetail"&&detailProduct&&<ProductDetailScreen product={products.find(x=>x.id===detailProduct.id)||detailProduct}history={history}priceHistory={priceHistory}onEdit={p=>{setEditing(p);nav("calculator");}}onDuplicate={p=>{duplicateProduct(p);nav("products");}}onFavorite={toggleFavorite}onArchive={toggleArchive}onDelete={id=>{deleteProduct(id);nav("products");}}onSaveObs={saveObsAndTags}onPromo={p=>{setPromoProduct(p);nav("promo");}}nav={nav}/>}
+        {screen==="promo"&&(promoProduct?<PromoScreen product={products.find(x=>x.id===promoProduct.id)||promoProduct}onBack={()=>{setPromoProduct(null);nav(detailProduct?"productDetail":"products");}}/>:<PromoPickerScreen products={products}onPick={p=>{setPromoProduct(p);}}nav={nav}/>)}
+        {screen==="bulkRecalc"&&<BulkRecalcScreen products={products}settings={settings}onRecalc={handleBulkRecalc}nav={nav}/>}
+        {screen==="reajuste"&&<ReajusteScreen products={products}onReajuste={handleReajuste}nav={nav}/>}
+        {screen==="analise"&&<AnaliseScreen products={products}nav={nav}/>}
+        {screen==="menuExport"&&<MenuExportScreen products={products}settings={settings}nav={nav}/>}
+        {screen==="metas"&&<MetasScreen products={products}goals={goals}onSaveGoal={handleSaveGoal}nav={nav}/>}
+        {screen==="custoOp"&&<CustoOpScreen products={products}opCosts={opCosts}onSaveOpCosts={handleSaveOpCosts}nav={nav}/>}
+        {screen==="recipes"&&<RecipesScreen recipes={recipes}suppliers={suppliers}onSave={saveRecipe}onDelete={deleteRecipe}nav={nav}/>}
+        {screen==="combos"&&<CombosScreen combos={combos}products={products}settings={settings}onSave={saveCombo}onDelete={deleteCombo}nav={nav}/>}
+        {screen==="simulator"&&<SimulatorScreen products={products}nav={nav}/>}
+        {screen==="comparator"&&<ComparatorScreen products={products}nav={nav}/>}
+        {screen==="history"&&<HistoryScreen history={history}nav={nav}/>}
+        {screen==="settings"&&<SettingsScreen settings={settings}onSave={saveSettings}nav={nav}/>}
+        {screen==="backup"&&<BackupScreen products={products}recipes={recipes}combos={combos}history={history}settings={settings}sales={sales}cardapios={cardapios}lotes={lotes}estoque={estoque}onImport={handleImport}onClearAll={handleClearAll}nav={nav}/>}
+        {screen==="more"&&<MoreMenu nav={nav}settings={settings}onToggleTheme={toggleTheme}/>}
+        {screen==="iaConsultora"&&<IAConsultoraScreen products={products}settings={settings}goals={goals}sales={sales}estoque={estoque}nav={nav}/>}
+        {screen==="vendas"&&<VendasScreen products={products}sales={sales}goals={goals}onAddSale={handleAddSale}onDeleteSale={handleDeleteSale}nav={nav}/>}
+        {screen==="anuncio"&&<AnuncioScreen products={products}settings={settings}nav={nav}/>}
+        {screen==="listaCompras"&&<ListaComprasScreen products={products}recipes={recipes}nav={nav}/>}
+        {screen==="cardapio"&&<CardapioScreen products={products}settings={settings}nav={nav}/>}
+        {screen==="fornecedores"&&<FornecedoresScreen suppliers={suppliers}recipes={recipes}onSave={handleSaveSupplier}onDelete={handleDeleteSupplier}nav={nav}/>}
+        {screen==="categorias"&&<CategoriasScreen customCategories={customCategories}onSave={handleSaveCustomCategory}onDelete={handleDeleteCustomCategory}nav={nav}/>}
+        {screen==="cmv"&&<CMVScreen products={products}sales={sales}nav={nav}/>}
+        {screen==="precoCanais"&&<PrecoCanaisScreen products={products}nav={nav}/>}
+        {screen==="scoreLoja"&&<ScoreLojaScreen products={products}combos={combos}goals={goals}sales={sales}scoreHistory={scoreHistory}onSaveSnapshot={handleSaveScoreSnapshot}nav={nav}/>}
+        {screen==="engenhariaCardapio"&&<EngenhariaCardapioScreen products={products}sales={sales}nav={nav}/>}
+        {screen==="multiCardapio"&&<MultiCardapioScreen products={products}cardapios={cardapios}settings={settings}onSave={handleSaveCardapio}onDelete={handleDeleteCardapio}nav={nav}/>}
+        {screen==="producaoLote"&&<ProducaoLoteScreen recipes={recipes}products={products}lotes={lotes}onSave={handleSaveLote}onDelete={handleDeleteLote}nav={nav}/>}
+        {screen==="centralAcoes"&&<CentralAcoesScreen products={products}goals={goals}sales={sales}history={history}settings={settings}recipes={recipes}nav={nav}/>}
+        {screen==="impactoInsumo"&&<ImpactoInsumoScreen products={products}recipes={recipes}nav={nav}/>}
+        {screen==="estoque"&&<EstoqueScreen estoque={estoque}onSave={handleSaveEstoque}onDelete={handleDeleteEstoque}nav={nav}/>}
+        {screen==="relatorio"&&<RelatorioScreen products={products}combos={combos}sales={sales}goals={goals}recipes={recipes}settings={settings}estoque={estoque}nav={nav}/>}
+        {screen==="historicoLucro"&&<HistoricoLucroScreen sales={sales}goals={goals}nav={nav}/>}
+        {screen==="comparadorPeriodos"&&<ComparadorPeriodosScreen sales={sales}nav={nav}/>}
+        {screen==="perfilNegocio"&&<PerfilNegocioScreen settings={settings}onSave={saveSettings}nav={nav}/>}
+        {screen==="resumoSemanal"&&<ResumoSemanalScreen products={products}sales={sales}goals={goals}estoque={estoque}nav={nav}/>}
+        {!isDesktop && showNav && <BottomNav screen={screen}nav={nav}badges={badges}/>}
+        {toast&&<Toast msg={toast.msg}type={toast.type}onClose={()=>setToast(null)}/>}
+      </div>
     </div>
     </AccentCtx.Provider>
   </ThemeCtx.Provider>;
