@@ -7338,6 +7338,31 @@ export default function App(){
         if(cdps?.length>0)setCardapios(cdps);
         if(lt?.length>0)setLotes(lt);
         if(est?.length>0)setEstoque(est);
+        // Notificação de estoque no Electron
+        if (est?.length > 0 && typeof window !== 'undefined' && window.electronAPI) {
+          const hoje = new Date()
+          const vencidos = est.filter(item => {
+            if (!item.validade) return false
+            return new Date(item.validade) < hoje
+          })
+          const vencendo = est.filter(item => {
+            if (!item.validade) return false
+            const validade = new Date(item.validade)
+            const diasRestantes = Math.ceil((validade - hoje) / (1000 * 60 * 60 * 24))
+            return diasRestantes <= 3 && diasRestantes >= 0
+          })
+          if (vencidos.length > 0) {
+            window.electronAPI.showNotification(
+              'Lucro Delivery — Estoque',
+              `${vencidos.length} item(ns) vencido(s) no estoque!`
+            )
+          } else if (vencendo.length > 0) {
+            window.electronAPI.showNotification(
+              'Lucro Delivery — Estoque',
+              `${vencendo.length} item(ns) vencendo em até 3 dias.`
+            )
+          }
+        }
         // ── Auto-seed: se não há produtos, popular com dados de exemplo ──
         if(!p||p.length===0){
           const seed=generateSeedData();
@@ -7403,6 +7428,18 @@ export default function App(){
       window.electronAPI.setWindowTitle(`Lucro Delivery — ${screenLabels[s] || s}`)
     }
   },[]);
+
+  useEffect(() => {
+    if (!window.electronAPI) return
+
+    window.electronAPI.onNavigate((screenName) => {
+      nav(screenName)
+    })
+
+    return () => {
+      window.electronAPI.removeAllListeners('navigate')
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Botão voltar Android ──────────────────────────────────────────────
   // UMA única estratégia: tenta Capacitor (import dinâmico) que intercepta
