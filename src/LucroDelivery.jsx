@@ -3205,10 +3205,23 @@ function SettingsScreen({settings,onSave,nav}){
 function BackupScreen({products,recipes,combos,history,settings,sales,cardapios,lotes,estoque,onImport,onClearAll,nav}){
   const C=useC();const fileRef=useRef();
 
-  function exportBackup(){
+  async function exportBackup(){
     const data={version:"3.3",exportedAt:now(),products,recipes,combos,history,settings,sales,cardapios,lotes,estoque};
     const json=JSON.stringify(data,null,2);
-    shareFile(json,`rafa-lucro-backup-${new Date().toISOString().slice(0,10)}.json`,"application/json","Backup Lucro Delivery");
+    const filename=`rafa-lucro-backup-${new Date().toISOString().slice(0,10)}.json`;
+    if(window.__ELECTRON__ && window.electronAPI){
+      const result=await window.electronAPI.showSaveDialog({
+        title:"Salvar Backup",
+        defaultPath:filename,
+        filters:[{name:"JSON",extensions:["json"]}],
+      });
+      if(!result.canceled && result.filePath){
+        await window.electronAPI.saveFile(result.filePath,json);
+        window.electronAPI.showNotification("Lucro Delivery","Backup exportado com sucesso!");
+      }
+    } else {
+      shareFile(json,filename,"application/json","Backup Lucro Delivery");
+    }
   }
 
   function exportCSV(type){
@@ -3240,6 +3253,24 @@ function BackupScreen({products,recipes,combos,history,settings,sales,cardapios,
     const r=new FileReader();
     r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.products&&!d.recipes)throw new Error("Formato inválido");onImport(d);}catch(err){alert("Arquivo inválido: "+err.message);}};
     r.readAsText(file);
+  }
+
+  async function abrirBackupElectron(){
+    if(window.__ELECTRON__ && window.electronAPI){
+      const result=await window.electronAPI.showOpenDialog({
+        title:"Abrir Backup",
+        filters:[{name:"JSON",extensions:["json"]}],
+        properties:["openFile"],
+      });
+      if(!result.canceled && result.filePaths.length>0){
+        try{
+          const content=await window.electronAPI.readFile(result.filePaths[0]);
+          const d=JSON.parse(content);
+          if(!d.products&&!d.recipes)throw new Error("Formato inválido");
+          onImport(d);
+        }catch(err){alert("Arquivo inválido: "+err.message);}
+      }
+    }
   }
 
   const csvOptions=[
@@ -3285,8 +3316,8 @@ function BackupScreen({products,recipes,combos,history,settings,sales,cardapios,
       <Card style={{marginBottom:12}}>
         <SectionLabel>📥 Importar backup</SectionLabel>
         <div style={{background:C.yL,border:`1.5px solid ${C.yB}`,borderRadius:12,padding:"12px 14px",marginBottom:14,fontSize:13,color:C.yellow,lineHeight:1.6}}>⚠️ A importação substitui os dados existentes com o mesmo ID.</div>
-        <input ref={fileRef}type="file"accept=".json"onChange={handleImport}style={{display:"none"}}/>
-        <Btn onClick={()=>fileRef.current.click()}icon={<Upload size={16}/>}variant="secondary"style={{fontSize:15}}>Importar arquivo JSON</Btn>
+        <input ref={fileRef}id="backup-file-input"type="file"accept=".json"onChange={handleImport}style={{display:"none"}}/>
+        <Btn onClick={window.__ELECTRON__ ? abrirBackupElectron : ()=>fileRef.current.click()}icon={<Upload size={16}/>}variant="secondary"style={{fontSize:15}}>Importar arquivo JSON</Btn>
       </Card>
 
       {/* Danger zone */}
