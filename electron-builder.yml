@@ -1,0 +1,39 @@
+appId: br.com.lucrodelivery
+productName: Lucro Delivery
+copyright: Copyright © 2026 Lucro Delivery
+
+directories:
+  output: dist-electron
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - public/icon-512.png
+  - public/icon-192.png
+  - package.json
+  - node_modules/**/*
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: msi
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: public/icon-512.png
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: public/icon-512.png
+  uninstallerIcon: public/icon-512.png
+  installerHeaderIcon: public/icon-512.png
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Lucro Delivery
+
+publish:
+  provider: github
+  owner: GITHUB_OWNER_PLACEHOLDER
+  repo: lucro-delivery
