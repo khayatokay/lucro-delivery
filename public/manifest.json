@@ -1,0 +1,27 @@
+{
+  "name": "Rafa Lucro Delivery",
+  "short_name": "Lucro Delivery",
+  "description": "Precifique certo. Lucre de verdade. Central de inteligência comercial para delivery.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#B3261E",
+  "theme_color": "#B3261E",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "finance", "food"],
+  "lang": "pt-BR",
+  "dir": "ltr"
+}

@@ -1,0 +1,97 @@
+<h2>Como transformar o Lucro Delivery em app Windows?</h2>
+<p class="subtitle">3 abordagens — com trade-offs e recomendação</p>
+
+<div class="options">
+  <div class="option" data-choice="tauri" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>⚡ Tauri <span style="font-size:0.75rem;background:#22c55e22;color:#16a34a;padding:2px 8px;border-radius:999px;margin-left:8px;">Recomendado</span></h3>
+      <p>Framework moderno que usa o <strong>WebView2</strong> (já incluso no Windows 10/11). Backend em Rust para funcionalidades nativas.</p>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.82rem">
+        <div>
+          <div class="label" style="color:#16a34a">✅ Prós</div>
+          <ul style="margin:4px 0;padding-left:16px;line-height:1.8">
+            <li>Installer minúsculo (~5–15 MB)</li>
+            <li>Performance nativa excelente</li>
+            <li>Acesso total ao sistema Windows</li>
+            <li>Suporte a .msi / .exe profissional</li>
+            <li>Mesma base de código React</li>
+            <li>Ativo e com futuro sólido</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label" style="color:#dc2626">⚠️ Contras</div>
+          <ul style="margin:4px 0;padding-left:16px;line-height:1.8">
+            <li>Precisa instalar Rust</li>
+            <li>Build mais lento na primeira vez</li>
+            <li>Curva de aprendizado no backend Rust</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:0.8rem;color:var(--text-muted)">Resultado: <strong>lucro-delivery-setup.msi</strong> profissional, pequeno, rápido</div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="electron" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>🔵 Electron</h3>
+      <p>A solução mais <strong>consolidada do mercado</strong>. Empacota o Chromium completo junto com o app. Usado pelo VS Code, Slack, Figma.</p>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.82rem">
+        <div>
+          <div class="label" style="color:#16a34a">✅ Prós</div>
+          <ul style="margin:4px 0;padding-left:16px;line-height:1.8">
+            <li>Ecossistema maduro e vasto</li>
+            <li>100% JavaScript — sem Rust</li>
+            <li>Acesso total ao sistema via Node.js</li>
+            <li>Fácil de encontrar ajuda/docs</li>
+            <li>electron-builder gera .exe/.msi</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label" style="color:#dc2626">⚠️ Contras</div>
+          <ul style="margin:4px 0;padding-left:16px;line-height:1.8">
+            <li>Installer pesado (~120–200 MB)</li>
+            <li>Alto consumo de RAM</li>
+            <li>Startup mais lento</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:0.8rem;color:var(--text-muted)">Resultado: funcional e confiável, mas pesado para o usuário final</div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="pwa" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>🌐 PWA Instalável (Edge/Chrome)</h3>
+      <p>Instalar o app diretamente pelo navegador como um <strong>Progressive Web App</strong>. Zero mudança no código.</p>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.82rem">
+        <div>
+          <div class="label" style="color:#16a34a">✅ Prós</div>
+          <ul style="margin:4px 0;padding-left:16px;line-height:1.8">
+            <li>Sem nenhuma mudança no código</li>
+            <li>Deploy imediato</li>
+            <li>Aparece como app Windows nativo</li>
+          </ul>
+        </div>
+        <div>
+          <div class="label" style="color:#dc2626">⚠️ Contras</div>
+          <ul style="margin:4px 0;padding-left:16px;line-height:1.8">
+            <li>Sem acesso ao sistema de arquivos</li>
+            <li>Sem ícone na bandeja</li>
+            <li>Sem installer .exe/.msi</li>
+            <li>Precisa hospedar online</li>
+            <li>Experiência não é 100% nativa</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:0.8rem;color:var(--text-muted)">Resultado: rápido de fazer, mas não atende "D" (installer profissional + nativo)</div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:24px;padding:16px;background:var(--surface-2,#f0fdf4);border-radius:12px;border-left:4px solid #22c55e;font-size:0.88rem">
+  <strong>💡 Minha recomendação: Tauri</strong><br>
+  Você já tem React + Vite — a integração com Tauri é direta. O resultado é um installer profissional pequeno, com acesso total ao Windows, e o mesmo código React que roda no Android e na web. O único esforço extra é aprender um pouco de Rust para funcionalidades nativas (mas as básicas já vêm prontas).
+</div>

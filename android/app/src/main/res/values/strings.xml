@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rafa Lucro Delivery</string>
+    <string name="title_activity_main">Rafa Lucro Delivery</string>
+    <string name="package_name">br.com.RafaLucroDelivery</string>
+    <string name="custom_url_scheme">br.com.RafaLucroDelivery</string>
+</resources>

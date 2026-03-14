@@ -1,0 +1,73 @@
+<h2>Como o app deve se comportar no desktop?</h2>
+<p class="subtitle">O app atual é mobile-first. No Windows (tela grande), qual layout faz mais sentido?</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="mobile-centered" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8fafc;padding:16px;min-height:200px;display:flex;align-items:center;justify-content:center">
+      <div style="width:220px;border:2px solid #94a3b8;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px #0002">
+        <div style="background:#ef4444;color:white;padding:10px 14px;font-size:0.8rem;font-weight:600">🍕 Lucro Delivery</div>
+        <div style="background:white;padding:12px;font-size:0.7rem;color:#64748b">
+          <div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-bottom:8px">📊 Dashboard</div>
+          <div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-bottom:8px">🧮 Calculadora</div>
+          <div style="background:#f1f5f9;border-radius:8px;padding:8px">📦 Produtos</div>
+        </div>
+        <div style="background:#f8fafc;padding:8px;display:flex;justify-content:space-around;border-top:1px solid #e2e8f0;font-size:0.65rem;color:#64748b">
+          <span>🏠</span><span>🧮</span><span>📦</span><span>⋯</span>
+        </div>
+      </div>
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;border-radius:4px">
+        <div style="background:white;color:#1e293b;padding:6px 14px;border-radius:999px;font-size:0.75rem;font-weight:600">largura máxima ~480px</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Mobile centralizado</h3>
+      <p>Mantém o layout mobile atual, centralizado na tela. Zero esforço de redesign. Parece um "celular na tela".</p>
+      <div style="font-size:0.78rem;color:#64748b;margin-top:8px">
+        ✅ Pronto já<br>
+        ⚠️ Desperdiça espaço horizontal<br>
+        ⚠️ Não aproveita o poder do desktop
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="sidebar-layout" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8fafc;padding:16px;min-height:200px;display:flex;align-items:center;justify-content:center">
+      <div style="width:340px;border:2px solid #3b82f6;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px #0002;display:flex;font-size:0.7rem">
+        <div style="background:#1e293b;color:#94a3b8;width:110px;min-height:180px;padding:10px 8px">
+          <div style="color:white;font-weight:700;font-size:0.75rem;margin-bottom:12px">🍕 Lucro</div>
+          <div style="background:#3b82f6;color:white;border-radius:6px;padding:5px 8px;margin-bottom:4px">🏠 Dashboard</div>
+          <div style="padding:5px 8px;margin-bottom:4px">🧮 Calculadora</div>
+          <div style="padding:5px 8px;margin-bottom:4px">📦 Produtos</div>
+          <div style="padding:5px 8px;margin-bottom:4px">📊 Vendas</div>
+          <div style="padding:5px 8px;margin-bottom:4px">⭐ Score</div>
+          <div style="padding:5px 8px">⚙️ Config</div>
+        </div>
+        <div style="background:white;flex:1;padding:12px">
+          <div style="font-weight:600;font-size:0.72rem;margin-bottom:8px;color:#1e293b">Dashboard</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <div style="background:#f0fdf4;border-radius:6px;padding:6px;font-size:0.65rem;color:#166534">💰 R$ 4.230<br><span style="opacity:0.7">Faturamento</span></div>
+            <div style="background:#eff6ff;border-radius:6px;padding:6px;font-size:0.65rem;color:#1d4ed8">📈 32%<br><span style="opacity:0.7">Margem</span></div>
+            <div style="background:#fefce8;border-radius:6px;padding:6px;font-size:0.65rem;color:#854d0e">⭐ 78<br><span style="opacity:0.7">Score</span></div>
+            <div style="background:#fdf4ff;border-radius:6px;padding:6px;font-size:0.65rem;color:#7e22ce">📦 24<br><span style="opacity:0.7">Produtos</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Sidebar + conteúdo <span style="font-size:0.72rem;background:#3b82f622;color:#1d4ed8;padding:2px 8px;border-radius:999px;margin-left:6px">Recomendado</span></h3>
+      <p>Sidebar fixa com navegação à esquerda, conteúdo principal à direita. Layout clássico de app desktop.</p>
+      <div style="font-size:0.78rem;color:#64748b;margin-top:8px">
+        ✅ Aproveita toda a tela<br>
+        ✅ Navegação sempre visível<br>
+        ✅ Parece app profissional de verdade<br>
+        ⚠️ Requer adaptar a navegação atual
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:20px;padding:14px;background:#eff6ff;border-radius:10px;border-left:4px solid #3b82f6;font-size:0.85rem">
+  <strong>💡 Contexto:</strong> Seu app já tem 40+ telas e usa bottom tab bar + menu "Mais". No desktop, isso fica estranho. A opção B reaproveita o mesmo código React — só adiciona uma sidebar como camada de navegação.
+</div>
