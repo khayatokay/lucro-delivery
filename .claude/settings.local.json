@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(bash \"C:/Users/leafa/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.2/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/leafa/Music/APK/lucro-delivery\")"
+      "Bash(bash \"C:/Users/leafa/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.2/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/leafa/Music/APK/lucro-delivery\")",
+      "Bash(npm install:*)",
+      "Bash(npx electron:*)",
+      "Bash(npm list:*)",
+      "Bash(npm run:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(node --check \"C:/Users/leafa/Music/APK/lucro-delivery/electron/main.cjs\")",
+      "Bash(echo \"Exit code: $?\")",
+      "Bash(rtk git:*)"
     ]
   }
 }
