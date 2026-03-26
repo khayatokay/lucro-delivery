@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, Menu, Tray, dialog, Notification, nativeIma
 const path = require('path')
 const { autoUpdater } = require('electron-updater')
 
-const isDev = process.env.NODE_ENV !== 'production'
+const isDev = !app.isPackaged
 let mainWindow = null
 let tray = null
 
@@ -26,7 +26,10 @@ function createWindow() {
     mainWindow.loadURL('http://localhost:5173')
     mainWindow.webContents.openDevTools({ mode: 'detach' })
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'))
+    const indexPath = path.join(app.getAppPath(), 'dist', 'index.html')
+    mainWindow.loadFile(indexPath).catch((err) => {
+      console.error('Falha ao carregar index.html:', indexPath, err)
+    })
   }
 
   // Minimizar para tray ao fechar
